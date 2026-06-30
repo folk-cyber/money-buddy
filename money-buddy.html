@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>เงินทองของหนู 🐷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8F0;
+    --cream-deep:#FBEFE0;
+    --coral:#FF9C73;
+    --coral-deep:#FF7F50;
+    --mint:#9FE3C4;
+    --mint-deep:#5FCB97;
+    --pink:#FFB3C6;
+    --pink-deep:#FF8FA8;
+    --lavender:#C9B8FF;
+    --lavender-deep:#A892F0;
+    --brown:#5C4438;
+    --brown-soft:#8A7164;
+    --white:#FFFFFF;
+    --shadow: 0 6px 16px rgba(92,68,56,0.10);
+    --shadow-deep: 0 10px 24px rgba(92,68,56,0.16);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; font-family:'Sarabun',sans-serif; background:var(--cream);
+    color:var(--brown); min-height:100vh; padding-bottom:90px;
+  }
+  h1,h2,h3,.display{font-family:'Mali',cursive;}
+  .app{max-width:480px; margin:0 auto; padding:18px 16px 0;}
+
+  /* Header */
+  .topbar{display:flex; align-items:center; justify-content:space-between; padding:6px 2px 14px;}
+  .topbar .greet{font-family:'Mali',cursive; font-weight:700; font-size:22px; color:var(--brown);}
+  .topbar .sub{font-size:12.5px; color:var(--brown-soft); margin-top:2px;}
+  .mascot{font-size:34px; filter:drop-shadow(0 3px 4px rgba(92,68,56,0.15));}
+
+  /* Cards */
+  .card{
+    background:var(--white); border-radius:22px; padding:18px;
+    box-shadow:var(--shadow); margin-bottom:14px;
+  }
+  .balance-card{
+    background:linear-gradient(135deg, var(--coral) 0%, var(--coral-deep) 100%);
+    color:white; border-radius:26px; padding:22px 20px;
+    box-shadow:var(--shadow-deep); margin-bottom:16px; position:relative; overflow:hidden;
+  }
+  .balance-card::after{
+    content:"🐷"; position:absolute; right:-6px; bottom:-14px; font-size:90px; opacity:0.18;
+  }
+  .balance-label{font-size:13px; opacity:0.9;}
+  .balance-amount{font-family:'Mali',cursive; font-weight:700; font-size:34px; margin:4px 0 14px;}
+  .balance-row{display:flex; gap:10px;}
+  .balance-pill{
+    background:rgba(255,255,255,0.22); border-radius:16px; padding:9px 12px; flex:1;
+    backdrop-filter:blur(2px);
+  }
+  .balance-pill .lbl{font-size:11px; opacity:0.9;}
+  .balance-pill .val{font-weight:700; font-size:16px; margin-top:2px;}
+
+  .compare-row{display:flex; gap:10px; margin-bottom:14px;}
+  .compare-card{flex:1; background:var(--white); border-radius:18px; padding:14px; box-shadow:var(--shadow); text-align:center;}
+  .compare-card .lbl{font-size:11.5px; color:var(--brown-soft);}
+  .compare-card .val{font-family:'Mali',cursive; font-weight:700; font-size:19px; margin-top:4px;}
+  .compare-card .delta{font-size:11px; margin-top:3px; font-weight:600;}
+  .delta.up{color:#E0556F;}
+  .delta.down{color:#3FAE76;}
+
+  .section-title{font-family:'Mali',cursive; font-weight:700; font-size:17px; margin:18px 0 10px; display:flex; align-items:center; gap:6px;}
+
+  /* nav */
+  .navbar{
+    position:fixed; bottom:0; left:0; right:0; background:var(--white);
+    box-shadow:0 -4px 18px rgba(92,68,56,0.12); border-radius:24px 24px 0 0;
+    display:flex; justify-content:space-around; padding:10px 6px 14px; z-index:50;
+  }
+  .nav-btn{
+    background:none; border:none; display:flex; flex-direction:column; align-items:center;
+    gap:3px; color:var(--brown-soft); font-family:'Sarabun'; font-size:10.5px; cursor:pointer; padding:6px 8px;
+    border-radius:14px; transition:all .15s;
+  }
+  .nav-btn .ic{font-size:21px; line-height:1;}
+  .nav-btn.active{color:var(--coral-deep); background:var(--cream-deep);}
+
+  .view{display:none; animation:fade .25s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  /* form elements */
+  .btn{
+    border:none; border-radius:16px; padding:13px 18px; font-family:'Sarabun'; font-weight:600;
+    font-size:14.5px; cursor:pointer; transition:transform .1s;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--coral); color:white; box-shadow:0 4px 10px rgba(255,127,80,0.35);}
+  .btn-block{width:100%;}
+  .btn-soft{background:var(--cream-deep); color:var(--brown);}
+  .btn-mint{background:var(--mint); color:white;}
+  .btn-pink{background:var(--pink); color:white;}
+  .btn-lavender{background:var(--lavender); color:white;}
+  .btn-danger{background:#FFE3E8; color:#D14C63;}
+
+  label{font-size:12.5px; color:var(--brown-soft); font-weight:600; margin-bottom:5px; display:block;}
+  input, select{
+    width:100%; padding:11px 13px; border-radius:14px; border:1.5px solid #F0E3D5;
+    background:var(--cream); font-family:'Sarabun'; font-size:14.5px; color:var(--brown); margin-bottom:12px;
+  }
+  input:focus, select:focus{outline:none; border-color:var(--coral);}
+
+  .seg{display:flex; background:var(--cream-deep); border-radius:16px; padding:4px; margin-bottom:14px;}
+  .seg button{flex:1; border:none; background:none; padding:10px; border-radius:13px; font-family:'Sarabun'; font-weight:600; font-size:13.5px; color:var(--brown-soft); cursor:pointer;}
+  .seg button.active{background:white; color:var(--coral-deep); box-shadow:var(--shadow);}
+
+  .list-item{
+    display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:1px solid #F4ECE2;
+  }
+  .list-item:last-child{border-bottom:none;}
+  .li-icon{
+    width:40px; height:40px; border-radius:13px; display:flex; align-items:center; justify-content:center;
+    font-size:19px; flex-shrink:0;
+  }
+  .li-icon.income{background:#E3F8EE;}
+  .li-icon.expense{background:#FFE9EC;}
+  .li-icon.tax{background:#F1E9FF;}
+  .li-body{flex:1; min-width:0;}
+  .li-title{font-weight:600; font-size:14px;}
+  .li-sub{font-size:11.5px; color:var(--brown-soft); margin-top:1px;}
+  .li-amt{font-weight:700; font-size:14.5px; font-family:'Mali',cursive; white-space:nowrap;}
+  .li-amt.income{color:var(--mint-deep);}
+  .li-amt.expense{color:var(--pink-deep);}
+  .li-del{background:none; border:none; color:#D8C7BA; font-size:16px; cursor:pointer; padding:4px;}
+
+  .empty{text-align:center; padding:30px 10px; color:var(--brown-soft); font-size:13.5px;}
+  .empty .e-ic{font-size:38px; margin-bottom:8px; display:block;}
+
+  .badge{display:inline-block; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:10px;}
+  .badge.today{background:#FFE3D2; color:var(--coral-deep);}
+  .badge.tax{background:#EBE0FF; color:var(--lavender-deep);}
+  .badge.done{background:#E3F8EE; color:var(--mint-deep);}
+
+  .progress-bar{height:9px; background:#F1E6DA; border-radius:6px; overflow:hidden; margin:8px 0;}
+  .progress-fill{height:100%; background:linear-gradient(90deg, var(--lavender), var(--lavender-deep)); border-radius:6px; transition:width .4s;}
+
+  .fab{
+    position:fixed; bottom:96px; right:50%; transform:translateX(220px);
+    width:54px; height:54px; border-radius:50%; background:var(--coral); color:white;
+    border:none; font-size:26px; box-shadow:0 6px 16px rgba(255,127,80,0.45); cursor:pointer; z-index:51;
+  }
+  @media (max-width:520px){ .fab{ right:18px; transform:none; } }
+
+  .modal-bg{
+    display:none; position:fixed; inset:0; background:rgba(92,68,56,0.35); z-index:100;
+    align-items:flex-end; justify-content:center;
+  }
+  .modal-bg.show{display:flex;}
+  .modal{
+    background:var(--cream); width:100%; max-width:480px; border-radius:26px 26px 0 0;
+    padding:22px 20px 28px; max-height:85vh; overflow-y:auto; animation:slideup .25s ease;
+  }
+  @keyframes slideup{from{transform:translateY(100%);} to{transform:translateY(0);}}
+  .modal h3{margin:0 0 16px; font-size:19px;}
+  .modal-handle{width:38px; height:5px; background:#E5D6C5; border-radius:3px; margin:0 auto 16px;}
+
+  .icon-grid{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
+  .icon-opt{
+    width:42px; height:42px; border-radius:12px; background:var(--cream-deep); display:flex;
+    align-items:center; justify-content:center; font-size:19px; cursor:pointer; border:2px solid transparent;
+  }
+  .icon-opt.sel{border-color:var(--coral);}
+
+  .loan-card{border-radius:20px; padding:16px; margin-bottom:12px; background:var(--white); box-shadow:var(--shadow);}
+  .loan-head{display:flex; justify-content:space-between; align-items:flex-start;}
+  .loan-name{font-family:'Mali',cursive; font-weight:700; font-size:16.5px;}
+  .loan-sub{font-size:11.5px; color:var(--brown-soft); margin-top:2px;}
+  .loan-remain{font-family:'Mali',cursive; font-weight:700; font-size:18px; color:var(--lavender-deep);}
+
+  .toast{
+    position:fixed; bottom:170px; left:50%; transform:translateX(-50%);
+    background:var(--brown); color:white; padding:11px 20px; border-radius:14px; font-size:13.5px;
+    z-index:200; opacity:0; transition:opacity .3s, transform .3s; pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-8px);}
+
+  .summary-toggle{display:flex; gap:8px; margin-bottom:14px;}
+  .summary-toggle button{flex:1; padding:10px; border-radius:14px; border:none; background:var(--white); box-shadow:var(--shadow); font-weight:600; font-size:13px; color:var(--brown-soft); cursor:pointer;}
+  .summary-toggle button.active{background:var(--coral); color:white;}
+
+  .bar-row{display:flex; align-items:center; gap:10px; margin-bottom:9px;}
+  .bar-label{width:64px; font-size:11.5px; color:var(--brown-soft); flex-shrink:0;}
+  .bar-track{flex:1; height:14px; background:#F1E6DA; border-radius:8px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:8px;}
+  .bar-val{font-size:11.5px; font-weight:600; width:62px; text-align:right; flex-shrink:0;}
+
+  ::-webkit-scrollbar{width:0; height:0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div>
+      <div class="greet" id="greetText">สวัสดีค่ะ ✨</div>
+      <div class="sub" id="todayDate">—</div>
+    </div>
+    <div class="mascot">🐷</div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <div class="view active" id="view-home">
+    <div class="balance-card">
+      <div class="balance-label">คงเหลือเดือนนี้</div>
+      <div class="balance-amount" id="homeBalance">฿0</div>
+      <div class="balance-row">
+        <div class="balance-pill"><div class="lbl">💚 รายรับ</div><div class="val" id="homeIncome">฿0</div></div>
+        <div class="balance-pill"><div class="lbl">💸 รายจ่าย</div><div class="val" id="homeExpense">฿0</div></div>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="compare-card">
+        <div class="lbl">เดือนที่แล้ว</div>
+        <div class="val" id="lastMonthVal">฿0</div>
+      </div>
+      <div class="compare-card">
+        <div class="lbl">เทียบเดือนก่อน</div>
+        <div class="val delta" id="deltaVal">—</div>
+      </div>
+    </div>
+
+    <div class="section-title">🔔 วันนี้ต้องจ่าย</div>
+    <div class="card" id="todayReminderCard">
+      <div class="empty"><span class="e-ic">🌤️</span>วันนี้ไม่มีรายการที่ต้องจ่ายค่ะ</div>
+    </div>
+
+    <div class="section-title">🧾 รายการล่าสุด</div>
+    <div class="card" id="recentList">
+      <div class="empty"><span class="e-ic">📝</span>ยังไม่มีรายการ ลองกดปุ่ม + เพิ่มได้เลย</div>
+    </div>
+  </div>
+
+  <!-- ============ ADD/RECORD ============ -->
+  <div class="view" id="view-add">
+    <h2 style="font-size:19px; margin-bottom:14px;">✏️ บันทึกรายการ</h2>
+    <div class="card">
+      <div class="list-wrap" id="txList"></div>
+    </div>
+  </div>
+
+  <!-- ============ REMINDERS ============ -->
+  <div class="view" id="view-remind">
+    <h2 style="font-size:19px; margin-bottom:4px;">🔔 แจ้งเตือน & รายการประจำ</h2>
+    <div class="sub" style="color:var(--brown-soft); font-size:12.5px; margin-bottom:14px;">ตั้งรายจ่ายที่ต้องจ่ายซ้ำทุกเดือน เช่น ค่าเช่า ค่าเน็ต ภาษี ระบบจะเตือนให้เองค่ะ</div>
+
+    <div class="section-title">📅 วันนี้</div>
+    <div class="card" id="remindTodayCard">
+      <div class="empty"><span class="e-ic">🌤️</span>วันนี้ไม่มีรายการนัดจ่ายค่ะ</div>
+    </div>
+
+    <div class="section-title">🔁 รายการประจำทั้งหมด</div>
+    <div class="card" id="recurringList">
+      <div class="empty"><span class="e-ic">📋</span>ยังไม่มีรายการประจำ</div>
+    </div>
+    <button class="btn btn-soft btn-block" onclick="openRecurringModal()">+ เพิ่มรายการประจำ / ภาษี</button>
+  </div>
+
+  <!-- ============ LOANS ============ -->
+  <div class="view" id="view-loan">
+    <h2 style="font-size:19px; margin-bottom:4px;">💰 ระบบยืมเงิน</h2>
+    <div class="sub" style="color:var(--brown-soft); font-size:12.5px; margin-bottom:14px;">บันทึกเงินที่ยืมมาจากใคร จ่ายไปกี่งวด เหลือเท่าไร</div>
+    <div id="loanList"></div>
+    <button class="btn btn-lavender btn-block" onclick="openLoanModal()">+ เพิ่มรายการยืมเงิน</button>
+  </div>
+
+  <!-- ============ SUMMARY ============ -->
+  <div class="view" id="view-summary">
+    <h2 style="font-size:19px; margin-bottom:14px;">📊 สรุปค่าใช้จ่าย</h2>
+    <div class="summary-toggle">
+      <button class="active" data-period="day" onclick="setSummaryPeriod('day')">รายวัน</button>
+      <button data-period="month" onclick="setSummaryPeriod('month')">รายเดือน</button>
+      <button data-period="year" onclick="setSummaryPeriod('year')">รายปี</button>
+    </div>
+    <div class="card">
+      <div class="compare-row" style="margin-bottom:6px;">
+        <div class="compare-card"><div class="lbl">รายรับรวม</div><div class="val" id="sumIncome" style="color:var(--mint-deep)">฿0</div></div>
+        <div class="compare-card"><div class="lbl">รายจ่ายรวม</div><div class="val" id="sumExpense" style="color:var(--pink-deep)">฿0</div></div>
+      </div>
+    </div>
+    <div class="section-title">🍩 แยกตามหมวดหมู่</div>
+    <div class="card" id="categoryBreakdown">
+      <div class="empty"><span class="e-ic">📊</span>ยังไม่มีข้อมูลในช่วงนี้</div>
+    </div>
+  </div>
+
+</div>
+
+<button class="fab" onclick="openTxModal()">+</button>
+
+<div class="navbar">
+  <button class="nav-btn active" data-view="home" onclick="switchView('home')"><span class="ic">🏠</span>หน้าแรก</button>
+  <button class="nav-btn" data-view="add" onclick="switchView('add')"><span class="ic">✏️</span>บันทึก</button>
+  <button class="nav-btn" data-view="remind" onclick="switchView('remind')"><span class="ic">🔔</span>แจ้งเตือน</button>
+  <button class="nav-btn" data-view="loan" onclick="switchView('loan')"><span class="ic">💰</span>ยืมเงิน</button>
+  <button class="nav-btn" data-view="summary" onclick="switchView('summary')"><span class="ic">📊</span>สรุป</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Transaction Modal -->
+<div class="modal-bg" id="txModalBg">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>✏️ เพิ่มรายการ</h3>
+    <div class="seg">
+      <button id="txTypeExpense" class="active" onclick="setTxType('expense')">💸 รายจ่าย</button>
+      <button id="txTypeIncome" onclick="setTxType('income')">💚 รายรับ</button>
+    </div>
+    <label>จำนวนเงิน (บาท)</label>
+    <input type="number" id="txAmount" placeholder="0" inputmode="decimal">
+    <label>หมวดหมู่</label>
+    <select id="txCategory"></select>
+    <label>รายละเอียด (ถ้ามี)</label>
+    <input type="text" id="txNote" placeholder="เช่น ค่ากาแฟ, ค่าจ้างงาน Alice">
+    <label>วันที่</label>
+    <input type="date" id="txDate">
+    <button class="btn btn-primary btn-block" onclick="saveTx()">บันทึกรายการ 🌸</button>
+  </div>
+</div>
+
+<!-- Recurring Modal -->
+<div class="modal-bg" id="recurModalBg">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>🔁 รายการประจำทุกเดือน</h3>
+    <label>ชื่อรายการ</label>
+    <input type="text" id="recurName" placeholder="เช่น ค่าเช่าออฟฟิศ, ภาษีครึ่งปี">
+    <label>จำนวนเงิน (บาท)</label>
+    <input type="number" id="recurAmount" placeholder="0" inputmode="decimal">
+    <label>จ่ายทุกวันที่ (ของเดือน)</label>
+    <input type="number" id="recurDay" min="1" max="31" placeholder="เช่น 5">
+    <label>ประเภท</label>
+    <select id="recurIsTax">
+      <option value="0">รายจ่ายทั่วไป</option>
+      <option value="1">🧾 ภาษี / รายการราชการ</option>
+    </select>
+    <button class="btn btn-mint btn-block" onclick="saveRecurring()">บันทึกรายการประจำ 🌸</button>
+  </div>
+</div>
+
+<!-- Loan Modal -->
+<div class="modal-bg" id="loanModalBg">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>💰 เพิ่มรายการยืมเงิน</h3>
+    <label>ยืมจากใคร</label>
+    <input type="text" id="loanLender" placeholder="เช่น แม่, คุณป้า, เพื่อน">
+    <label>ยอดยืมทั้งหมด (บาท)</label>
+    <input type="number" id="loanTotal" placeholder="100000" inputmode="decimal">
+    <label>ผ่อนงวดละ (บาท) — ถ้าไม่กำหนดเว้นว่างได้</label>
+    <input type="number" id="loanInstallment" placeholder="เช่น 5000" inputmode="decimal">
+    <label>วันที่ยืม</label>
+    <input type="date" id="loanDate">
+    <button class="btn btn-lavender btn-block" onclick="saveLoan()">บันทึกรายการยืม 🌸</button>
+  </div>
+</div>
+
+<!-- Pay Loan Modal -->
+<div class="modal-bg" id="payLoanModalBg">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>💸 จ่ายคืนเงินยืม</h3>
+    <div id="payLoanInfo" style="font-size:13px; color:var(--brown-soft); margin-bottom:10px;"></div>
+    <label>จำนวนที่จ่ายงวดนี้ (บาท)</label>
+    <input type="number" id="payAmount" placeholder="0" inputmode="decimal">
+    <label>วันที่จ่าย</label>
+    <input type="date" id="payDate">
+    <button class="btn btn-lavender btn-block" onclick="confirmPayLoan()">บันทึกการจ่าย 🌸</button>
+  </div>
+</div>
+
+<script>
+const CATS = {
+  expense: [
+    {v:'food', l:'🍜 อาหาร'}, {v:'transport', l:'🚗 เดินทาง'}, {v:'bill', l:'🧾 บิล/ค่าน้ำค่าไฟ'},
+    {v:'rent', l:'🏠 ค่าเช่า'}, {v:'tax', l:'📋 ภาษี'}, {v:'team', l:'👥 ทีม/ค่าจ้าง'},
+    {v:'software', l:'💻 ซอฟต์แวร์/เครื่องมือ'}, {v:'shop', l:'🛍️ ช้อปปิ้ง'}, {v:'other', l:'✨ อื่นๆ'}
+  ],
+  income: [
+    {v:'client', l:'🎬 งานลูกค้า'}, {v:'salary', l:'💼 เงินเดือน'}, {v:'bonus', l:'🎁 โบนัส'}, {v:'other', l:'✨ อื่นๆ'}
+  ]
+};
+
+let DB = { tx: [], recurring: [], loans: [] };
+let currentTxType = 'expense';
+let summaryPeriod = 'day';
+let payingLoanId = null;
+
+const fmt = n => '฿' + Math.round(n).toLocaleString('th-TH');
+const todayStr = () => new Date().toISOString().slice(0,10);
+const ymStr = d => d.slice(0,7);
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+async function loadDB(){
+  try{
+    const r = await window.storage.get('moneybuddy_db', false);
+    if(r && r.value) DB = JSON.parse(r.value);
+  }catch(e){ /* first run, no data yet */ }
+  if(!DB.tx) DB.tx = [];
+  if(!DB.recurring) DB.recurring = [];
+  if(!DB.loans) DB.loans = [];
+}
+async function saveDB(){
+  try{ await window.storage.set('moneybuddy_db', JSON.stringify(DB), false); }
+  catch(e){ console.error('save failed', e); showToast('บันทึกไม่สำเร็จ ลองใหม่นะคะ'); }
+}
+
+function switchView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.toggle('active', el.dataset.view===v));
+  renderAll();
+}
+
+/* ---------- Transaction Modal ---------- */
+function openTxModal(){
+  document.getElementById('txDate').value = todayStr();
+  setTxType('expense');
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txNote').value = '';
+  document.getElementById('txModalBg').classList.add('show');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+function setTxType(type){
+  currentTxType = type;
+  document.getElementById('txTypeExpense').classList.toggle('active', type==='expense');
+  document.getElementById('txTypeIncome').classList.toggle('active', type==='income');
+  const sel = document.getElementById('txCategory');
+  sel.innerHTML = CATS[type].map(c=>`<option value="${c.v}">${c.l}</option>`).join('');
+}
+async function saveTx(){
+  const amount = parseFloat(document.getElementById('txAmount').value);
+  if(!amount || amount<=0){ showToast('ใส่จำนวนเงินก่อนนะคะ 💭'); return; }
+  const tx = {
+    id: 'tx_'+Date.now(),
+    type: currentTxType,
+    amount,
+    category: document.getElementById('txCategory').value,
+    note: document.getElementById('txNote').value.trim(),
+    date: document.getElementById('txDate').value || todayStr()
+  };
+  DB.tx.push(tx);
+  await saveDB();
+  closeModal('txModalBg');
+  showToast('บันทึกรายการแล้วค่ะ 🌸');
+  renderAll();
+}
+async function deleteTx(id){
+  DB.tx = DB.tx.filter(t=>t.id!==id);
+  await saveDB();
+  renderAll();
+}
+
+/* ---------- Recurring Modal ---------- */
+function openRecurringModal(){
+  document.getElementById('recurName').value='';
+  document.getElementById('recurAmount').value='';
+  document.getElementById('recurDay').value='';
+  document.getElementById('recurIsTax').value='0';
+  document.getElementById('recurModalBg').classList.add('show');
+}
+async function saveRecurring(){
+  const name = document.getElementById('recurName').value.trim();
+  const amount = parseFloat(document.getElementById('recurAmount').value);
+  const day = parseInt(document.getElementById('recurDay').value);
+  if(!name || !amount || !day || day<1 || day>31){ showToast('กรอกข้อมูลให้ครบก่อนนะคะ 💭'); return; }
+  DB.recurring.push({
+    id:'rc_'+Date.now(), name, amount, day,
+    isTax: document.getElementById('recurIsTax').value==='1',
+    paidMonths: []
+  });
+  await saveDB();
+  closeModal('recurModalBg');
+  showToast('เพิ่มรายการประจำแล้วค่ะ 🌸');
+  renderAll();
+}
+async function markRecurringPaid(id){
+  const item = DB.recurring.find(r=>r.id===id);
+  if(!item) return;
+  const ym = ymStr(todayStr());
+  if(!item.paidMonths.includes(ym)){
+    item.paidMonths.push(ym);
+    DB.tx.push({ id:'tx_'+Date.now(), type:'expense', amount:item.amount,
+      category: item.isTax?'tax':'bill', note: item.name+' (รายการประจำ)', date: todayStr() });
+    await saveDB();
+    showToast('จ่ายแล้ว! บันทึกเป็นรายจ่ายให้อัตโนมัติค่ะ ✅');
+    renderAll();
+  }
+}
+async function deleteRecurring(id){
+  DB.recurring = DB.recurring.filter(r=>r.id!==id);
+  await saveDB();
+  renderAll();
+}
+
+/* ---------- Loan Modal ---------- */
+function openLoanModal(){
+  document.getElementById('loanLender').value='';
+  document.getElementById('loanTotal').value='';
+  document.getElementById('loanInstallment').value='';
+  document.getElementById('loanDate').value = todayStr();
+  document.getElementById('loanModalBg').classList.add('show');
+}
+async function saveLoan(){
+  const lender = document.getElementById('loanLender').value.trim();
+  const total = parseFloat(document.getElementById('loanTotal').value);
+  const installment = parseFloat(document.getElementById('loanInstallment').value) || 0;
+  if(!lender || !total || total<=0){ showToast('กรอกข้อมูลให้ครบก่อนนะคะ 💭'); return; }
+  DB.loans.push({
+    id:'ln_'+Date.now(), lender, total, installment,
+    date: document.getElementById('loanDate').value || todayStr(),
+    payments: []
+  });
+  await saveDB();
+  closeModal('loanModalBg');
+  showToast('บันทึกรายการยืมเงินแล้วค่ะ 🌸');
+  renderAll();
+}
+function openPayLoanModal(id){
+  payingLoanId = id;
+  const loan = DB.loans.find(l=>l.id===id);
+  const paid = loan.payments.reduce((s,p)=>s+p.amount,0);
+  document.getElementById('payLoanInfo').innerHTML =
+    `ยืม <b>${loan.lender}</b> ทั้งหมด ${fmt(loan.total)} • จ่ายไปแล้ว ${fmt(paid)} • เหลือ ${fmt(loan.total-paid)}`;
+  document.getElementById('payAmount').value = loan.installment || '';
+  document.getElementById('payDate').value = todayStr();
+  document.getElementById('payLoanModalBg').classList.add('show');
+}
+async function confirmPayLoan(){
+  const amount = parseFloat(document.getElementById('payAmount').value);
+  if(!amount || amount<=0){ showToast('ใส่จำนวนเงินก่อนนะคะ 💭'); return; }
+  const loan = DB.loans.find(l=>l.id===payingLoanId);
+  loan.payments.push({ amount, date: document.getElementById('payDate').value || todayStr() });
+  await saveDB();
+  closeModal('payLoanModalBg');
+  showToast('บันทึกการจ่ายคืนแล้วค่ะ 🌸');
+  renderAll();
+}
+async function deleteLoan(id){
+  DB.loans = DB.loans.filter(l=>l.id!==id);
+  await saveDB();
+  renderAll();
+}
+
+/* ---------- Rendering ---------- */
+function setSummaryPeriod(p){
+  summaryPeriod = p;
+  document.querySelectorAll('.summary-toggle button').forEach(b=>b.classList.toggle('active', b.dataset.period===p));
+  renderSummary();
+}
+
+function monthRange(offset=0){
+  const d = new Date();
+  d.setDate(1); d.setMonth(d.getMonth()+offset);
+  const ym = d.toISOString().slice(0,7);
+  return ym;
+}
+
+function renderHome(){
+  const ymNow = monthRange(0);
+  const ymLast = monthRange(-1);
+  const thisTx = DB.tx.filter(t=>ymStr(t.date)===ymNow);
+  const lastTx = DB.tx.filter(t=>ymStr(t.date)===ymLast);
+  const inc = thisTx.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const exp = thisTx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const lastExp = lastTx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+
+  document.getElementById('homeBalance').textContent = fmt(inc-exp);
+  document.getElementById('homeIncome').textContent = fmt(inc);
+  document.getElementById('homeExpense').textContent = fmt(exp);
+  document.getElementById('lastMonthVal').textContent = fmt(lastExp) + ' จ่าย';
+
+  const deltaEl = document.getElementById('deltaVal');
+  if(lastExp===0 && exp===0){ deltaEl.textContent='ยังไม่มีข้อมูล'; deltaEl.className='val delta'; }
+  else if(lastExp===0){ deltaEl.textContent='เดือนนี้เริ่มจ่าย'; deltaEl.className='val delta'; }
+  else {
+    const pct = ((exp-lastExp)/lastExp*100);
+    deltaEl.textContent = (pct>=0?'+':'') + pct.toFixed(0) + '% จ่ายมากขึ้น'.replace('มากขึ้น', pct>=0?'มากขึ้น':'น้อยลง');
+    deltaEl.className = 'val delta ' + (pct>=0?'up':'down');
+  }
+
+  // today reminders on home
+  const today = new Date().getDate();
+  const ym = todayStr().slice(0,7);
+  const dueToday = DB.recurring.filter(r=>r.day===today && !r.paidMonths.includes(ym));
+  const card = document.getElementById('todayReminderCard');
+  if(dueToday.length===0){
+    card.innerHTML = `<div class="empty"><span class="e-ic">🌤️</span>วันนี้ไม่มีรายการที่ต้องจ่ายค่ะ</div>`;
+  } else {
+    card.innerHTML = dueToday.map(r=>`
+      <div class="list-item">
+        <div class="li-icon ${r.isTax?'tax':'expense'}">${r.isTax?'🧾':'🔁'}</div>
+        <div class="li-body"><div class="li-title">${r.name}</div><div class="li-sub">${r.isTax?'ภาษี':'รายการประจำ'} • วันที่ ${r.day} ของเดือน</div></div>
+        <button class="btn btn-soft" style="padding:8px 12px; font-size:12px;" onclick="markRecurringPaid('${r.id}')">จ่ายแล้ว ✅</button>
+      </div>`).join('');
+  }
+
+  // recent list
+  const recent = [...DB.tx].sort((a,b)=>b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0,6);
+  const rl = document.getElementById('recentList');
+  rl.innerHTML = recent.length===0 ? `<div class="empty"><span class="e-ic">📝</span>ยังไม่มีรายการ ลองกดปุ่ม + เพิ่มได้เลย</div>`
+    : recent.map(t=>txRowHTML(t)).join('');
+}
+
+function catLabel(type, val){
+  const c = (CATS[type]||[]).find(c=>c.v===val);
+  return c ? c.l : '✨ อื่นๆ';
+}
+
+function txRowHTML(t){
+  return `<div class="list-item">
+    <div class="li-icon ${t.type}">${t.type==='income'?'💚':catLabel(t.type,t.category).split(' ')[0]}</div>
+    <div class="li-body"><div class="li-title">${catLabel(t.type,t.category).replace(/^\S+\s/,'')}${t.note?' • '+t.note:''}</div><div class="li-sub">${t.date}</div></div>
+    <div class="li-amt ${t.type}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</div>
+    <button class="li-del" onclick="deleteTx('${t.id}')">✕</button>
+  </div>`;
+}
+
+function renderTxList(){
+  const list = [...DB.tx].sort((a,b)=>b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const el = document.getElementById('txList');
+  el.innerHTML = list.length===0 ? `<div class="empty"><span class="e-ic">📝</span>ยังไม่มีรายการเลยค่ะ กดปุ่ม + มุมขวาล่างเพื่อเริ่มบันทึก</div>`
+    : list.map(t=>txRowHTML(t)).join('');
+}
+
+function renderReminders(){
+  const today = new Date().getDate();
+  const ym = todayStr().slice(0,7);
+  const dueToday = DB.recurring.filter(r=>r.day===today && !r.paidMonths.includes(ym));
+  const tCard = document.getElementById('remindTodayCard');
+  tCard.innerHTML = dueToday.length===0
+    ? `<div class="empty"><span class="e-ic">🌤️</span>วันนี้ไม่มีรายการนัดจ่ายค่ะ</div>`
+    : dueToday.map(r=>`
+      <div class="list-item">
+        <div class="li-icon ${r.isTax?'tax':'expense'}">${r.isTax?'🧾':'🔁'}</div>
+        <div class="li-body"><div class="li-title">${r.name} <span class="badge today">วันนี้</span></div><div class="li-sub">${fmt(r.amount)}</div></div>
+        <button class="btn btn-soft" style="padding:8px 12px; font-size:12px;" onclick="markRecurringPaid('${r.id}')">จ่ายแล้ว ✅</button>
+      </div>`).join('');
+
+  const list = document.getElementById('recurringList');
+  list.innerHTML = DB.recurring.length===0 ? `<div class="empty"><span class="e-ic">📋</span>ยังไม่มีรายการประจำ</div>`
+    : DB.recurring.map(r=>{
+      const paidThisMonth = r.paidMonths.includes(ym);
+      return `<div class="list-item">
+        <div class="li-icon ${r.isTax?'tax':'expense'}">${r.isTax?'🧾':'🔁'}</div>
+        <div class="li-body"><div class="li-title">${r.name} ${r.isTax?'<span class="badge tax">ภาษี</span>':''} ${paidThisMonth?'<span class="badge done">จ่ายแล้วเดือนนี้</span>':''}</div>
+        <div class="li-sub">${fmt(r.amount)} • ทุกวันที่ ${r.day}</div></div>
+        <button class="li-del" onclick="deleteRecurring('${r.id}')">✕</button>
+      </div>`;
+    }).join('');
+}
+
+function renderLoans(){
+  const el = document.getElementById('loanList');
+  if(DB.loans.length===0){
+    el.innerHTML = `<div class="card"><div class="empty"><span class="e-ic">🤝</span>ยังไม่มีรายการยืมเงินค่ะ</div></div>`;
+    return;
+  }
+  el.innerHTML = DB.loans.map(l=>{
+    const paid = l.payments.reduce((s,p)=>s+p.amount,0);
+    const remain = Math.max(l.total - paid, 0);
+    const pct = Math.min(100, Math.round(paid/l.total*100));
+    const count = l.payments.length;
+    return `<div class="loan-card">
+      <div class="loan-head">
+        <div>
+          <div class="loan-name">🤝 ${l.lender}</div>
+          <div class="loan-sub">ยืมเมื่อ ${l.date} • ยอดยืม ${fmt(l.total)}</div>
+        </div>
+        <button class="li-del" onclick="deleteLoan('${l.id}')">✕</button>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--brown-soft); margin-bottom:10px;">
+        <span>จ่ายไปแล้ว ${count} งวด (${fmt(paid)})</span><span>${pct}%</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="loan-remain">เหลือ ${fmt(remain)}</div>
+        ${remain>0 ? `<button class="btn btn-lavender" style="padding:9px 16px; font-size:12.5px;" onclick="openPayLoanModal('${l.id}')">จ่ายคืน +</button>`
+                    : `<span class="badge done">จ่ายครบแล้ว 🎉</span>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSummary(){
+  const now = new Date();
+  let filtered;
+  if(summaryPeriod==='day'){
+    const d = todayStr();
+    filtered = DB.tx.filter(t=>t.date===d);
+  } else if(summaryPeriod==='month'){
+    const ym = monthRange(0);
+    filtered = DB.tx.filter(t=>ymStr(t.date)===ym);
+  } else {
+    const y = String(now.getFullYear());
+    filtered = DB.tx.filter(t=>t.date.slice(0,4)===y);
+  }
+  const inc = filtered.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const exp = filtered.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  document.getElementById('sumIncome').textContent = fmt(inc);
+  document.getElementById('sumExpense').textContent = fmt(exp);
+
+  const byCat = {};
+  filtered.filter(t=>t.type==='expense').forEach(t=>{ byCat[t.category]=(byCat[t.category]||0)+t.amount; });
+  const entries = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const colors = ['#FF9C73','#FFB3C6','#C9B8FF','#9FE3C4','#FFD27D','#A0C4FF','#FFADAD','#CBA6F7'];
+  const el = document.getElementById('categoryBreakdown');
+  if(entries.length===0){
+    el.innerHTML = `<div class="empty"><span class="e-ic">📊</span>ยังไม่มีข้อมูลในช่วงนี้</div>`;
+  } else {
+    const max = entries[0][1];
+    el.innerHTML = entries.map(([cat,val],i)=>`
+      <div class="bar-row">
+        <div class="bar-label">${catLabel('expense',cat)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(val/max*100)}%; background:${colors[i%colors.length]}"></div></div>
+        <div class="bar-val">${fmt(val)}</div>
+      </div>`).join('');
+  }
+}
+
+function renderAll(){
+  renderHome();
+  renderTxList();
+  renderReminders();
+  renderLoans();
+  renderSummary();
+}
+
+function setGreeting(){
+  const h = new Date().getHours();
+  const g = h<11 ? 'อรุณสวัสดิ์ค่ะ ☀️' : h<17 ? 'สวัสดีตอนบ่ายค่ะ 🌤️' : 'สวัสดีตอนเย็นค่ะ 🌙';
+  document.getElementById('greetText').textContent = g;
+  const days = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const d = new Date();
+  document.getElementById('todayDate').textContent = `วัน${days[d.getDay()]}ที่ ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()+543}`;
+}
+
+(async function init(){
+  setGreeting();
+  await loadDB();
+  setTxType('expense');
+  renderAll();
+})();
+</script>
+</body>
+</html>
